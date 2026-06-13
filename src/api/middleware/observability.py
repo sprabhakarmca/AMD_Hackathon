@@ -1,11 +1,17 @@
 import time
 import uuid
-import structlog
+import logging
 from typing import Callable
 from fastapi import Request, Response
 from prometheus_client import CollectorRegistry, Counter, Histogram, Gauge
 from starlette.middleware.base import BaseHTTPMiddleware
 
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
+)
+logger = logging.getLogger("personalization_api")
 
 registry = CollectorRegistry()
 
@@ -71,53 +77,36 @@ vllm_tokens_total = Counter(
 )
 
 
-structlog.configure(
-    processors=[
-        structlog.stdlib.filter_by_level,
-        structlog.stdlib.add_log_level,
-        structlog.processors.TimeStamper(fmt="iso"),
-        structlog.processors.JSONRenderer(),
-    ],
-    wrapper_class=structlog.stdlib.BoundLogger,
-    context_class=dict,
-    logger_factory=structlog.PrintLoggerFactory(),
-    cache_logger_on_first_use=True,
-)
-
-logger = structlog.get_logger()
-
-
 class ObservabilityMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         request_id = str(uuid.uuid4())[:8]
         start = time.monotonic()
         active_requests.inc()
 
-        with structlog.contextvars.bound_contextvars(request_id=request_id):
-            logger.info("request_start", method=request.method, path=request.url.path)
-            try:
-                response = await call_next(request)
-                duration = time.monotonic() - start
-                http_request_duration.labels(
-                    method=request.method,
-                    endpoint=request.url.path,
-                    status=response.status_code,
-                ).observe(duration)
-                http_requests_total.labels(
-                    method=request.method,
-                    endpoint=request.url.path,
-                    status=response.status_code,
-                ).inc()
-                logger.info("request_end", status=response.status_code, duration_ms=round(duration * 1000, 2))
-                return response
-            except Exception as e:
-                duration = time.monotonic() - start
-                http_request_duration.labels(
-                    method=request.method,
-                    endpoint=request.url.path,
-                    status=500,
-                ).observe(duration)
-                logger.error("request_error", error=str(e), duration_ms=round(duration * 1000, 2))
-                raise
-            finally:
-                active_requests.inc(-1)
+        logger.info("request_start request_id=%s method=%s path=%s", request_id, request.method, request.url.path)
+        try:
+            response = await call_next(request)
+            duration = time.monotonic() - start
+            http_request_duration.labels(
+                method=request.method,
+                endpoint=request.url.path,
+                status=response.status_code,
+            ).observe(duration)
+            http_requests_total.labels(
+                method=request.method,
+                endpoint=request.url.path,
+                status=response.status_code,
+            ).inc()
+            logger.info("request_end request_id=%s status=%s duration_ms=%.2f", request_id, response.status_code, duration * 1000)
+            return response
+        except Exception as e:
+            duration = time.monotonic() - start
+            http_request_duration.labels(
+                method=request.method,
+                endpoint=request.url.path,
+                status=500,
+            ).observe(duration)
+            logger.error("request_error request_id=%s error=%s duration_ms=%.2f", request_id, str(e), duration * 1000)
+            raise
+        finally:
+            active_requests.inc(-1)
