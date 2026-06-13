@@ -1,0 +1,13 @@
+vllm:
+  base_url: "http://CHANGE_ME_GPU_SERVER_IP:8000/v1"
+
+api:
+  host: "0.0.0.0"
+  port: 8080
+
+dashboard:
+  host: "0.0.0.0"
+  port: 8501
+
+model:
+  download_on_startup: false

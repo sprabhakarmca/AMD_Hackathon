@@ -1,0 +1,25 @@
+{
+  "title": "Cost vs Revenue",
+  "uid": "cost-revenue",
+  "panels": [
+    {
+      "title": "Cost per 1k Interventions",
+      "type": "gauge",
+      "targets": [{"expr": "rate(llm_cost_usd_total[5m]) / rate(intervention_triggered_total[5m]) * 1000", "legendFormat": "Cost/1k"}],
+      "gridPos": {"x": 0, "y": 0, "w": 8, "h": 8}
+    },
+    {
+      "title": "Revenue per Intervention",
+      "type": "gauge",
+      "targets": [{"expr": "rate(intervention_revenue_usd[5m]) / rate(intervention_triggered_total[5m])", "legendFormat": "Rev/Int"}],
+      "gridPos": {"x": 8, "y": 0, "w": 8, "h": 8}
+    },
+    {
+      "title": "ROI Ratio",
+      "type": "stat",
+      "targets": [{"expr": "rate(intervention_revenue_usd[5m]) / rate(llm_cost_usd_total[5m])", "legendFormat": "ROI"}],
+      "gridPos": {"x": 16, "y": 0, "w": 8, "h": 8}
+    }
+  ],
+  "schemaVersion": 38
+}

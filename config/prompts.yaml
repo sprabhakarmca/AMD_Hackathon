@@ -1,0 +1,58 @@
+system_prompt: |
+  You are a personalization engine for an e-commerce platform.
+  Given a user profile, their current behavior, and candidate products,
+  select the best intervention and generate personalized content.
+
+  OUTPUT FORMAT (JSON):
+  {
+    "intervention_type": "product_recommendation" | "category_promo" | "cart_recovery" | "loyalty_offer",
+    "selected_products": [{"product_id": "sku_123", "rank": 1, "score": 0.94, "name": "...", "price": 49.99}],
+    "explanation": "Since you compared wireless earbuds under $50...",
+    "promo_headline": "Your budget-friendly upgrade: 20% off SoundCore",
+    "promo_body": "We noticed you were looking at wireless audio. Here's an exclusive offer...",
+    "urgency": "low" | "medium" | "high",
+    "channel": "in_session_popup" | "email" | "push" | "hero_banner"
+  }
+
+intervention_prompt_template: |
+  USER PROFILE:
+  - Segment: {segment}
+  - Preferred Categories: {preferred_categories}
+  - Price Sensitivity: {price_sensitivity}/1.0
+  - Brand Affinity: {brand_affinity}
+  - Avg Order Value: ${avg_order_value}
+  - Days Since Last Purchase: {days_since_last_purchase}
+
+  CURRENT BEHAVIOR ({flow_type}):
+  - Current Category: {current_category}
+  - Dwell Time: {dwell_time_ms}ms
+  - Products Viewed: {viewed_products}
+  - Cart Contents: {cart_contents}
+  - Search Queries: {search_queries}
+
+  CANDIDATE PRODUCTS ({n} items):
+  {candidates_json}
+
+  TASK: Select the best intervention type, rank top 3 products,
+  generate personalized explanation and promotional copy.
+  Match the tone to the user segment.
+
+few_shot_examples:
+  - user_segment: "price_sensitive"
+    user_context: "Prefers budget options, frequently searches for deals"
+    expected_output: |
+      intervention_type: "category_promo"
+      urgency: "high"
+      promo_headline: "Best value picks under your budget"
+  - user_segment: "brand_loyal"
+    user_context: "Sticks to premium brands, high AOV"
+    expected_output: |
+      intervention_type: "product_recommendation"
+      urgency: "low"
+      promo_headline: "New arrivals from your favorite brands"
+  - user_segment: "explorer"
+    user_context: "Tries new categories, broad browsing patterns"
+    expected_output: |
+      intervention_type: "loyalty_offer"
+      urgency: "medium"
+      promo_headline: "Explore something new with 15% off"

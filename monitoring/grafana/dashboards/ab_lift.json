@@ -1,0 +1,22 @@
+{
+  "title": "A/B Lift Dashboard",
+  "uid": "ab-lift",
+  "panels": [
+    {
+      "title": "Revenue by Variant",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "rate(intervention_revenue_usd{variant=\"control\"}[1h])", "legendFormat": "Control"},
+        {"expr": "rate(intervention_revenue_usd{variant=\"treatment\"}[1h])", "legendFormat": "Treatment"}
+      ],
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}
+    },
+    {
+      "title": "Lift %",
+      "type": "stat",
+      "targets": [{"expr": "(rate(intervention_revenue_usd{variant=\"treatment\"}[1h]) - rate(intervention_revenue_usd{variant=\"control\"}[1h])) / rate(intervention_revenue_usd{variant=\"control\"}[1h])", "legendFormat": "Lift"}],
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8}
+    }
+  ],
+  "schemaVersion": 38
+}

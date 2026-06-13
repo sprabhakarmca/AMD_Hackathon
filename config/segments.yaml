@@ -1,0 +1,40 @@
+segments:
+  - id: "price_sensitive"
+    weight: 0.25
+    price_sensitivity_range: [0.7, 1.0]
+    avg_order_value_range: [10, 50]
+    preferred_categories: ["home", "apparel"]
+    brand_affinity: false
+    description: "Budget-conscious shoppers looking for deals and discounts"
+
+  - id: "brand_loyal"
+    weight: 0.20
+    price_sensitivity_range: [0.1, 0.4]
+    avg_order_value_range: [80, 300]
+    preferred_categories: ["electronics", "apparel"]
+    brand_affinity: true
+    description: "Stick to premium brands, high average order value"
+
+  - id: "explorer"
+    weight: 0.20
+    price_sensitivity_range: [0.3, 0.6]
+    avg_order_value_range: [30, 100]
+    preferred_categories: ["home", "electronics"]
+    brand_affinity: false
+    description: "Browse broadly across categories, try new products"
+
+  - id: "impulse_buyer"
+    weight: 0.15
+    price_sensitivity_range: [0.4, 0.7]
+    avg_order_value_range: [20, 80]
+    preferred_categories: ["apparel", "home"]
+    brand_affinity: false
+    description: "Make quick purchase decisions, influenced by promotions"
+
+  - id: "high_value"
+    weight: 0.20
+    price_sensitivity_range: [0.0, 0.3]
+    avg_order_value_range: [150, 500]
+    preferred_categories: ["electronics", "apparel"]
+    brand_affinity: true
+    description: "Premium customers with high lifetime value and brand loyalty"

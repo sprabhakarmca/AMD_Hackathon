@@ -1,0 +1,19 @@
+{
+  "title": "Intervention Funnel",
+  "uid": "intervention-funnel",
+  "panels": [
+    {
+      "title": "Interventions by Flow Type",
+      "type": "barchart",
+      "targets": [{"expr": "rate(intervention_triggered_total[1h])", "legendFormat": "{{flow_type}}"}],
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}
+    },
+    {
+      "title": "Conversion Rate by Flow",
+      "type": "stat",
+      "targets": [{"expr": "rate(intervention_conversion_total[1h]) / rate(intervention_triggered_total[1h])", "legendFormat": "Conversion"}],
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8}
+    }
+  ],
+  "schemaVersion": 38
+}

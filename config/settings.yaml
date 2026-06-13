@@ -1,0 +1,73 @@
+vllm:
+  base_url: "http://${VLLM_HOST:-localhost}:8000/v1"
+  model: "qwen2.5-14b-instruct-awq"
+  timeout: 30
+  max_retries: 3
+  temperature: 0.3
+  max_tokens: 1024
+  cache_ttl_seconds: 300
+
+interventions:
+  realtime:
+    dwell_threshold_ms: 60000
+    max_product_views: 2
+    channel: "in_session_popup"
+    ttl_minutes: 5
+    enabled: true
+  session_end:
+    min_category_views: 3
+    min_session_duration_min: 2
+    channel: "email_push"
+    ttl_days: 7
+    enabled: true
+  return_visit:
+    lookback_days: 30
+    min_prior_category_views: 2
+    channel: "hero_banner"
+    ttl_hours: 24
+    enabled: true
+
+ab_test:
+  salt: "hackathon_2024"
+  treatment_ratio: 0.5
+  variants:
+    - id: "control"
+      enabled_flows: []
+    - id: "treatment"
+      enabled_flows: ["realtime", "session_end", "return_visit"]
+
+api:
+  host: "0.0.0.0"
+  port: 8080
+  cors_origins: ["*"]
+  log_level: "INFO"
+
+dashboard:
+  host: "0.0.0.0"
+  port: 8501
+  theme: "dark"
+
+observability:
+  metrics_port: 9090
+  trace_sampling_rate: 0.1
+  log_format: "json"
+
+redis:
+  host: "${REDIS_HOST:-localhost}"
+  port: 6379
+  db: 0
+
+model:
+  download_path: "./models/qwen2.5-14b-awq"
+  quantization: "awq"
+  gpu_memory_utilization: 0.85
+  max_model_len: 8192
+  tensor_parallel_size: 1
+  rocm_arch: "gfx942"
+
+data:
+  n_users: 1000
+  n_products: 5000
+  n_sessions: 50000
+  output_dir: "./data"
+  seed: 42

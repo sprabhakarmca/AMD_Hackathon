@@ -1,0 +1,53 @@
+flows:
+  realtime:
+    enabled: true
+    trigger:
+      dwell_threshold_ms: 60000
+      max_product_views: 2
+      check_interval_ms: 5000
+    intervention:
+      channel: "in_session_popup"
+      display: "modal"
+      ttl_minutes: 5
+      max_promotions_per_session: 2
+    ab_test:
+      variant_key: "realtime"
+    metrics:
+      - intervention_triggered_total
+      - intervention_conversion_total
+      - intervention_latency_seconds
+
+  session_end:
+    enabled: true
+    trigger:
+      min_category_views: 3
+      min_session_duration_min: 2
+      exclude_if_purchased: true
+    intervention:
+      channel: "email_push"
+      ttl_days: 7
+      max_promotions_per_user: 1
+    ab_test:
+      variant_key: "session_end"
+    metrics:
+      - intervention_triggered_total
+      - intervention_conversion_total
+      - intervention_revenue_usd
+
+  return_visit:
+    enabled: true
+    trigger:
+      lookback_days: 30
+      min_prior_category_views: 2
+      exclude_if_purchased: true
+    intervention:
+      channel: "hero_banner"
+      display: "banner"
+      ttl_hours: 24
+    ab_test:
+      variant_key: "return_visit"
+    metrics:
+      - intervention_triggered_total
+      - intervention_conversion_total
+      - intervention_revenue_usd
+      - return_rate_total
