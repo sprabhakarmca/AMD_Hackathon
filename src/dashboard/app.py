@@ -7,21 +7,18 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+pages = [
+    st.Page("pages/1_Live_Journey.py", title="Live Journey", icon="🔄"),
+    st.Page("pages/2_Flow_Comparison.py", title="Flow Comparison", icon="📊"),
+    st.Page("pages/3_AB_Results.py", title="A/B Results", icon="📈"),
+    st.Page("pages/4_Observability.py", title="Observability", icon="🔍"),
+    st.Page("pages/5_ROI_Calculator.py", title="ROI Calculator", icon="💰"),
+]
+
+pg = st.navigation(pages)
+pg.run()
+
 st.sidebar.title("🎯 AI Personalization")
-st.sidebar.markdown("---")
-st.sidebar.markdown("### Navigation")
-
-pages = {
-    "Live Journey": "pages/1_Live_Journey",
-    "Flow Comparison": "pages/2_Flow_Comparison",
-    "A/B Results": "pages/3_AB_Results",
-    "Observability": "pages/4_Observability",
-    "ROI Calculator": "pages/5_ROI_Calculator",
-}
-
-for page_name, page_path in pages.items():
-    st.sidebar.page_link(page_path, label=page_name)
-
 st.sidebar.markdown("---")
 st.sidebar.markdown("**Hackathon Submission**")
 st.sidebar.markdown("AI in Personalization")
